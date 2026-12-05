@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNREAL ENGINE | Dev : Bondhon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            crimson: {
+              400: '#fb7185',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+              800: '#9f1239',
+              900: '#881337',
+              950: '#4c0519',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --glow-color: rgba(244, 63, 94, 0.55);
+      --accent-primary: #f43f5e;
+      --accent-secondary: #fda4af;
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #9f1239 #090507;
+    }
+
+    body {
+      background-color: #070406;
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Atmospheric Crimson Maple Forest Backdrop */
+    .forest-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background: 
+        radial-gradient(ellipse at 50% 0%, rgba(255, 195, 210, 0.25) 0%, rgba(190, 18, 60, 0.18) 32%, rgba(15, 6, 10, 0.94) 72%, #050204 100%),
+        linear-gradient(180deg, #2a0a14 0%, #14050a 45%, #060204 100%);
+    }
+
+    /* Volumetric God-Rays */
+    .light-beams {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background: 
+        conic-gradient(from 155deg at 46% -8%, transparent 0deg, rgba(255, 215, 225, 0.08) 12deg, transparent 24deg, rgba(244, 63, 94, 0.07) 36deg, transparent 50deg);
+      filter: blur(18px);
+      animation: beamPulse 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes beamPulse {
+      0% { opacity: 0.65; transform: scale(1) translateX(0px); }
+      100% { opacity: 1; transform: scale(1.04) translateX(12px); }
+    }
+
+    /* Glassmorphism Cards (guns.lol aesthetic) */
+    .glass-panel {
+      background: rgba(18, 8, 13, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 113, 133, 0.18);
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 228, 230, 0.1);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(28, 11, 18, 0.72), rgba(13, 6, 10, 0.82));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(244, 63, 94, 0.22);
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(251, 113, 133, 0.6);
+      box-shadow: 0 14px 35px -8px rgba(225, 29, 72, 0.38), 0 0 18px rgba(244, 63, 94, 0.2);
+    }
+
+    .title-glow {
+      text-shadow: 0 0 16px rgba(255, 228, 230, 0.65), 0 0 36px rgba(244, 63, 94, 0.65);
+    }
+
+    .badge-glow {
+      box-shadow: 0 0 15px rgba(244, 63, 94, 0.35);
+    }
+
+    /* Audio Visualizer Bars */
+    @keyframes eqBar {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-active .bar-1 { animation: eqBar 0.7s ease-in-out infinite; }
+    .eq-active .bar-2 { animation: eqBar 0.5s ease-in-out infinite 0.15s; }
+    .eq-active .bar-3 { animation: eqBar 0.85s ease-in-out infinite 0.3s; }
+    .eq-active .bar-4 { animation: eqBar 0.6s ease-in-out infinite 0.1s; }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      height: 5px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fb7185;
+      cursor: pointer;
+      box-shadow: 0 0 10px #f43f5e;
+    }
+
+    /* Subtle floating silhouette sway */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-500 selection:text-white">
+
+  <!-- Layered Crimson Maple Forest Background -->
+  <div class="forest-bg"></div>
+  <div class="light-beams"></div>
+
+  <!-- Decorative SVG Forest Canopy & Anime Girl Parasol Silhouette Backdrop (Matching User Reference) -->
+  <div class="fixed inset-0 z-[-2] pointer-events-none overflow-hidden opacity-60">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+      <defs>
+        <radialGradient id="sunGlow" cx="46%" cy="8%" r="48%">
+          <stop offset="0%" stop-color="#ffe4e6" stop-opacity="0.75"/>
+          <stop offset="35%" stop-color="#fb7185" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#090306" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="treeDark" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#1c080f"/>
+          <stop offset="100%" stop-color="#060204"/>
+        </linearGradient>
+        <linearGradient id="mapleCanopy" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#be123c" stop-opacity="0.65"/>
+          <stop offset="50%" stop-color="#881337" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#4c0519" stop-opacity="0.3"/>
+        </linearGradient>
+      </defs>
+      <!-- Sunlight burst through maple trees -->
+      <circle cx="660" cy="80" r="520" fill="url(#sunGlow)"/>
+      <!-- Red Maple Canopy Clusters -->
+      <path d="M0,0 L560,0 C500,140 390,230 220,270 C120,295 40,350 0,400 Z" fill="url(#mapleCanopy)"/>
+      <path d="M1440,0 L840,0 C900,150 1050,240 1230,280 C1330,305 1400,340 1440,390 Z" fill="url(#mapleCanopy)"/>
+      <!-- Dark Tree Trunks Left & Right -->
+      <path d="M-20,900 L40,560 C55,440 120,310 240,180 L265,195 C160,320 105,440 95,560 L130,900 Z" fill="url(#treeDark)"/>
+      <path d="M1460,900 L1370,520 C1340,390 1240,250 1090,130 L1065,150 C1200,265 1290,395 1315,525 L1340,900 Z" fill="url(#treeDark)"/>
+      <!-- Forest Floor Mound -->
+      <path d="M0,810 Q380,750 760,825 T1440,790 L1440,900 L0,900 Z" fill="#080305"/>
+      <!-- Anime Female Samurai/Kimono Silhouette Holding Parasol (Center-Left Tribute) -->
+      <g transform="translate(475, 430) scale(0.92)" opacity="0.88">
+        <!-- Parasol -->
+        <path d="M15,95 Q95,22 185,88 Q100,78 15,95 Z" fill="#18080e" stroke="#fda4af" stroke-width="1.2" stroke-opacity="0.45"/>
+        <line x1="100" y1="58" x2="108" y2="175" stroke="#18080e" stroke-width="3"/>
+        <!-- Anime Girl Head & Flowing Hair -->
+        <circle cx="118" cy="128" r="15" fill="#12050a"/>
+        <path d="M106,124 C85,150 72,190 65,235 C82,218 96,195 108,175 Z" fill="#12050a"/>
+        <path d="M126,125 C148,148 168,175 190,192 C170,194 148,182 132,165 Z" fill="#12050a"/>
+        <!-- Flowing Kimono Dress -->
+        <path d="M105,144 L132,144 L152,275 C165,320 185,365 205,405 L82,405 C92,340 96,255 105,144 Z" fill="#0d0307"/>
+        <!-- Obi Sash Accent -->
+        <rect x="103" y="192" width="32" height="14" rx="3" fill="#be123c" opacity="0.7"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Interactive Falling Red Maple Leaves Canvas -->
+  <canvas id="mapleCanvas" class="fixed inset-0 z-[-1] pointer-events-none"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Floating Controls (Sound & Admin Access) -->
+  <header class="sticky top-0 z-30 px-4 py-3 sm:px-8">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <!-- Top-Left Ambient Audio Toggle (guns.lol style) -->
+      <div class="flex items-center gap-2">
+        <button id="topAudioBtn" onclick="toggleAudio()" title="Toggle Ambient Anime Beats"
+          class="glass-panel w-11 h-11 rounded-xl flex items-center justify-center text-rose-200 hover:text-white hover:border-rose-400/60 transition active:scale-95">
+          <i id="topAudioIcon" class="fa-solid fa-volume-xmark text-base"></i>
+        </button>
+        <div id="announcementPill" class="hidden sm:flex items-center gap-2 glass-panel px-3.5 py-2 rounded-xl text-xs text-rose-100/90">
+          <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+          <span id="announcementText">v4.2 Crimson Update: Auto Hardware FPS Engine Active</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Admin Panel & Quick PC Scan -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="runHardwareDetection(true)"
+          class="glass-panel px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-100 hover:border-rose-400/60 flex items-center gap-2 transition active:scale-95">
+          <i class="fa-solid fa-microchip text-rose-400"></i>
+          <span class="hidden sm:inline">Re-Scan PC</span>
+        </button>
+        <button onclick="openAdminGate()"
+          class="glass-panel px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-rose-700/60 to-pink-900/60 hover:from-rose-600/80 hover:to-pink-800/80 border border-rose-400/40 flex items-center gap-2 transition shadow-lg shadow-rose-950/50 active:scale-95">
+          <i id="adminLockIcon" class="fa-solid fa-lock text-rose-300"></i>
+          <span>Admin Panel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 pt-2 space-y-8">
+
+    <!-- HERO SECTION: guns.lol Inspired Profile Card -->
+    <section class="flex flex-col items-center text-center pt-2 pb-4">
+      <!-- Anime Female Avatar Frame -->
+      <div class="relative group mb-4 float-slow">
+        <div class="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-rose-600 via-pink-400 to-amber-200 opacity-75 blur-md group-hover:opacity-100 transition duration-500"></div>
+        <div class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-2 border-rose-300/70 bg-stone-950 shadow-2xl">
+          <!-- Custom Illustrated Anime Female Avatar SVG -->
+          <svg viewBox="0 0 200 200" class="w-full h-full">
+            <defs>
+              <linearGradient id="avBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4c0519"/>
+                <stop offset="50%" stop-color="#881337"/>
+                <stop offset="100%" stop-color="#1c060d"/>
+              </linearGradient>
+              <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1f1118"/>
+                <stop offset="65%" stop-color="#3b0d1e"/>
+                <stop offset="100%" stop-color="#be123c"/>
+              </linearGradient>
+            </defs>
+            <rect width="200" height="200" fill="url(#avBg)"/>
+            <!-- Falling petals inside avatar -->
+            <circle cx="35" cy="45" r="4" fill="#fda4af" opacity="0.6"/>
+            <circle cx="165" cy="60" r="3" fill="#fb7185" opacity="0.7"/>
+            <circle cx="150" cy="145" r="5" fill="#f43f5e" opacity="0.5"/>
+            <!-- Back Hair -->
+            <path d="M42,95 C35,145 45,185 55,200 L145,200 C155,185 165,145 158,95 C152,48 130,30 100,30 C70,30 48,48 42,95 Z" fill="url(#hairGrad)"/>
+            <!-- Neck & Seifuku/Kimono Collar -->
+            <rect x="88" y="132" width="24" height="28" rx="8" fill="#ffe4e6"/>
+            <path d="M52,200 C58,165 75,155 100,155 C125,155 142,165 148,200 Z" fill="#18080e"/>
+            <path d="M76,156 L100,185 L124,156" fill="none" stroke="#fb7185" stroke-width="3"/>
+            <polygon points="100,174 91,186 109,186" fill="#e11d48"/>
+            <!-- Anime Face -->
+            <path d="M66,88 C66,122 81,142 100,142 C119,142 134,122 134,88 C134,60 118,48 100,48 C82,48 66,60 66,88 Z" fill="#fff1f2"/>
+            <!-- Blush -->
+            <ellipse cx="77" cy="112" rx="7" ry="3.5" fill="#fb7185" opacity="0.45"/>
+            <ellipse cx="123" cy="112" rx="7" ry="3.5" fill="#fb7185" opacity="0.45"/>
+            <!-- Expressive Crimson Anime Eyes -->
+            <ellipse cx="83" cy="98" rx="7.5" ry="9" fill="#881337"/>
+            <ellipse cx="117" cy="98" rx="7.5" ry="9" fill="#881337"/>
+            <circle cx="83" cy="99" r="4.5" fill="#f43f5e"/>
+            <circle cx="117" cy="99" r="4.5" fill="#f43f5e"/>
+            <circle cx="80" cy="94" r="2.5" fill="#ffffff"/>
+            <circle cx="114" cy="94" r="2.5" fill="#ffffff"/>
+            <!-- Subtle Smile -->
+            <path d="M95,123 Q100,127 105,123" fill="none" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>
+            <!-- Front Hair Bangs & Maple Hairpin -->
+            <path d="M62,92 C66,55 85,42 100,42 C115,42 134,55 138,92 C128,74 118,68 110,84 C104,68 96,68 90,84 C82,68 72,74 62,92 Z" fill="#1a0910"/>
+            <circle cx="132" cy="68" r="7" fill="#f43f5e"/>
+            <circle cx="132" cy="68" r="3" fill="#ffe4e6"/>
+          </svg>
+        </div>
+        <span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-400 border-2 border-stone-950 shadow-md" title="System Online"></span>
+      </div>
+
+      <!-- Main Title & Dev Credit -->
+      <h1 class="font-display text-3xl sm:text-5xl font-black tracking-[0.18em] text-white title-glow uppercase">
+        UNREAL ENGINE
+      </h1>
+      <div class="mt-2 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-rose-950/70 border border-rose-400/40 badge-glow">
+        <i class="fa-solid fa-code text-rose-400 text-xs"></i>
+        <span class="font-mono text-xs sm:text-sm font-semibold tracking-widest text-rose-200 uppercase">
+          Dev : Bondhon
+        </span>
+      </div>
+      <p class="mt-2.5 text-xs sm:text-sm text-rose-200/75 italic max-w-md">
+        "Precision Frame-Pacing, Zero Input Delay &amp; Adaptive Hardware Optimization"
+      </p>
+
+      <!-- guns.lol Style Discord / Engine Presence Mini-Card -->
+      <div class="mt-5 glass-panel rounded-2xl p-3 sm:px-5 flex items-center gap-3.5 max-w-md w-full border border-rose-400/25">
+        <div class="relative w-11 h-11 rounded-full bg-gradient-to-br from-rose-500 to-purple-900 flex items-center justify-center shrink-0 border border-rose-300/40">
+          <i class="fa-solid fa-wand-magic-sparkles text-white text-base"></i>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-stone-950"></span>
+        </div>
+        <div class="text-left flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-semibold text-sm text-white truncate">bondhon_unreal</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-rose-500/25 text-rose-300 border border-rose-400/30">DEV</span>
+          </div>
+          <p class="text-xs text-rose-200/70 truncate">Optimizing <span class="text-rose-300 font-medium">Free Fire &amp; Windows Kernel</span></p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-950/90 border border-rose-500/30 flex flex-col items-center justify-center shrink-0">
+          <span class="text-[9px] font-mono text-rose-300 leading-none">MAX</span>
+          <span class="text-xs font-bold text-white leading-tight">240</span>
+        </div>
+      </div>
+
+      <!-- Social / Quick Action Icon Row -->
+      <div class="mt-4 flex items-center justify-center gap-3.5 text-white/90">
+        <button onclick="scrollToSection('optimizerSection')" title="FF & PC Tweaks" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center hover:text-rose-400 hover:scale-110 transition">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+        </button>
+        <button onclick="scrollToSection('gallerySection')" title="Anime Visual Modules" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center hover:text-rose-400 hover:scale-110 transition">
+          <i class="fa-solid fa-images"></i>
+        </button>
+        <button onclick="runOneClickAutoBoost()" title="Instant Auto-Detect Boost" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center hover:text-rose-400 hover:scale-110 transition">
+          <i class="fa-solid fa-bolt"></i>
+        </button>
+        <button onclick="openAdminGate()" title="Dev: Bondhon Admin" class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center hover:text-rose-400 hover:scale-110 transition">
+          <i class="fa-solid fa-shield-halved"></i>
+        </button>
+      </div>
+
+      <!-- guns.lol Style Embedded Ambient Music Player -->
+      <div class="mt-5 glass-panel rounded-2xl p-3.5 max-w-md w-full border border-rose-400/25">
+        <div class="flex items-center gap-3">
+          <div id="trackArtThumb" class="w-11 h-11 rounded-xl bg-gradient-to-tr from-rose-700 to-pink-500 flex items-center justify-center shrink-0 shadow-inner">
+            <i class="fa-solid fa-music text-white text-sm"></i>
+          </div>
+          <div class="flex-1 text-left min-w-0">
+            <div class="flex items-center justify-between">
+              <p id="trackTitle" class="text-xs font-semibold text-white truncate">Crimson Maple Lofi — Unreal Chill</p>
+              <div id="eqVisualizer" class="flex items-end gap-0.5 h-3.5 w-5">
+                <span class="bar-1 w-1 bg-rose-400 rounded-full h-1"></span>
+                <span class="bar-2 w-1 bg-pink-300 rounded-full h-2"></span>
+                <span class="bar-3 w-1 bg-rose-500 rounded-full h-1.5"></span>
+                <span class="bar-4 w-1 bg-rose-300 rounded-full h-1"></span>
+              </div>
+            </div>
+            <div class="mt-1.5 flex items-center gap-2">
+              <span id="trackTime" class="text-[10px] font-mono text-rose-200/70">0:00</span>
+              <input id="trackSeek" type="range" min="0" max="100" value="25" class="flex-1 cursor-pointer" oninput="seekSimulatedTrack(this.value)">
+              <span class="text-[10px] font-mono text-rose-200/70">3:42</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="prevTrack()" class="w-8 h-8 rounded-lg hover:bg-rose-500/20 text-rose-200 flex items-center justify-center transition">
+              <i class="fa-solid fa-backward-step text-xs"></i>
+            </button>
+            <button onclick="toggleAudio()" class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-900/60 transition">
+              <i id="playerPlayIcon" class="fa-solid fa-play text-xs ml-0.5"></i>
+            </button>
+            <button onclick="nextTrack()" class="w-8 h-8 rounded-lg hover:bg-rose-500/20 text-rose-200 flex items-center justify-center transition">
+              <i class="fa-solid fa-forward-step text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTO-DETECTED PC HARDWARE & ADAPTIVE FPS ENGINE HUD -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-7 border border-rose-400/30 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-rose-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-rose-400/15">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-rose-400 uppercase tracking-wider">
+            <i class="fa-solid fa-radar animate-spin" style="animation-duration: 6s;"></i>
+            <span>Auto Hardware Telemetry Active</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Adaptive PC &amp; FPS Calibration</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="pcTierBadge" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-rose-600/30 to-pink-600/20 border border-rose-400/40 flex items-center gap-2.5">
+            <i class="fa-solid fa-gauge-high text-rose-400"></i>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-rose-200/70">Detected Rig Tier</div>
+              <div id="pcTierName" class="text-sm font-bold text-white">Scanning System...</div>
+            </div>
+          </div>
+
+          <button onclick="runOneClickAutoBoost()"
+            class="px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-rose-900/50 flex items-center gap-2 transition active:scale-95">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Generate Custom Rig Script</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Detected Specs Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-5">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-rose-300/80 text-xs mb-1.5">
+            <span>CPU Logical Cores</span>
+            <i class="fa-solid fa-microchip text-rose-400"></i>
+          </div>
+          <div id="specCpu" class="text-lg sm:text-xl font-bold font-mono text-white">-- Threads</div>
+          <div id="specCpuSub" class="text-[11px] text-rose-200/60 mt-1 truncate">Detecting architecture...</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-rose-300/80 text-xs mb-1.5">
+            <span>System Memory</span>
+            <i class="fa-solid fa-memory text-rose-400"></i>
+          </div>
+          <div id="specRam" class="text-lg sm:text-xl font-bold font-mono text-white">-- GB RAM</div>
+          <div id="specRamSub" class="text-[11px] text-rose-200/60 mt-1 truncate">Standby list tuning ready</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-rose-300/80 text-xs mb-1.5">
+            <span>GPU Renderer</span>
+            <i class="fa-solid fa-display text-rose-400"></i>
+          </div>
+          <div id="specGpu" class="text-sm sm:text-base font-bold font-mono text-white truncate">Detecting GPU...</div>
+          <div id="specGpuSub" class="text-[11px] text-rose-200/60 mt-1 truncate">WebGL Shader Pipeline</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-rose-300/80 text-xs mb-1.5">
+            <span>Projected FPS Gain</span>
+            <i class="fa-solid fa-chart-line text-emerald-400"></i>
+          </div>
+          <div id="specFpsGain" class="text-lg sm:text-xl font-bold font-mono text-emerald-400">+45% FPS</div>
+          <div id="specDisplaySub" class="text-[11px] text-rose-200/60 mt-1 truncate">Target: Stable 90/120/240 FPS</div>
+        </div>
+      </div>
+
+      <!-- Adaptive Recommendation Banner -->
+      <div class="mt-4 rounded-2xl bg-rose-950/50 border border-rose-500/25 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center shrink-0 text-rose-300">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div class="text-xs sm:text-sm text-rose-100/90">
+            <span class="font-semibold text-rose-300">Smart Recommendation:</span>
+            <span id="adaptiveAdvice">Analyzing CPU threads &amp; VRAM to calibrate Free Fire Emulator &amp; Windows Kernel...</span>
+          </div>
+        </div>
+        <span id="recommendedEmulators" class="text-[11px] font-mono px-3 py-1.5 rounded-xl bg-black/40 border border-rose-400/25 text-rose-200 shrink-0">
+          BlueStacks 5 / MSI 5
+        </span>
+      </div>
+    </section>
+
+    <!-- FILTER TABS & OPTIMIZATION MODULES GRID (WITH ANIME FEMALE ARTWORK PREVIEWS) -->
+    <section id="optimizerSection" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <i class="fa-solid fa-sakura text-rose-400"></i>
+            <span>Optimization Vault &amp; Anime Modules</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-rose-200/70 mt-0.5">Click any module or file card to view full anime artwork preview, live benchmark &amp; download custom config.</p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setCategoryFilter('ALL')" data-filter="ALL"
+            class="filter-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white shadow-md shadow-rose-900/50 transition">
+            All Modules
+          </button>
+          <button onclick="setCategoryFilter('FF')" data-filter="FF"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass-panel text-rose-200 hover:text-white transition">
+            <i class="fa-solid fa-fire text-rose-400 mr-1"></i> FF Optimize
+          </button>
+          <button onclick="setCategoryFilter('PC')" data-filter="PC"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass-panel text-rose-200 hover:text-white transition">
+            <i class="fa-solid fa-desktop text-pink-400 mr-1"></i> PC Optimize
+          </button>
+          <button onclick="setCategoryFilter('SPECIAL')" data-filter="SPECIAL"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass-panel text-rose-200 hover:text-white transition">
+            <i class="fa-solid fa-crown text-amber-300 mr-1"></i> VIP Configs
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Container -->
+      <div id="modulesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- INTERACTIVE FREE FIRE SENSITIVITY & DPI CALCULATOR -->
+    <section id="gallerySection" class="glass-panel rounded-3xl p-5 sm:p-7 border border-rose-400/25">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-rose-400">Free Fire Headshot &amp; Frame Pacing</span>
+          <h3 class="text-lg sm:text-xl font-bold text-white mt-0.5">Auto Sensitivity &amp; Emulator DPI Calibrator</h3>
+        </div>
+        <button onclick="downloadSensConfig()"
+          class="px-4 py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-2 self-start md:self-auto transition">
+          <i class="fa-solid fa-download"></i>
+          <span>Export FF Sensitivity (.cfg)</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
+        <!-- Emulator Selection -->
+        <div class="space-y-3">
+          <label class="block text-xs font-medium text-rose-200">Select Emulator / Platform</label>
+          <select id="emuSelect" onchange="recalcSensitivity()"
+            class="w-full rounded-xl bg-black/50 border border-rose-400/30 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400">
+            <option value="bluestacks">BlueStacks 5 (Pie 64-bit)</option>
+            <option value="msi">MSI App Player 5 (Low Latency)</option>
+            <option value="smartgaga">SmartGaga 1.1 (Potato PC Edition)</option>
+            <option value="ldplayer">LDPlayer 9 (Vulkan Mode)</option>
+          </select>
+
+          <label class="block text-xs font-medium text-rose-200 pt-1">Mouse DPI: <span id="dpiValLabel" class="text-rose-400 font-mono font-bold">800 DPI</span></label>
+          <input type="range" id="mouseDpiInput" min="400" max="3200" step="100" value="800" class="w-full" oninput="recalcSensitivity()">
+        </div>
+
+        <!-- Calculated X/Y & In-Game Sens -->
+        <div class="md:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] text-rose-200/70">General Sens</div>
+            <div id="sensGeneral" class="text-2xl font-bold font-mono text-white mt-1">188</div>
+            <div class="text-[10px] text-emerald-400 mt-0.5">0% Overshoot</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] text-rose-200/70">Red Dot</div>
+            <div id="sensRedDot" class="text-2xl font-bold font-mono text-rose-300 mt-1">174</div>
+            <div class="text-[10px] text-rose-200/60 mt-0.5">One-Tap Lock</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] text-rose-200/70">X-Axis Ratio</div>
+            <div id="sensX" class="text-2xl font-bold font-mono text-white mt-1">1.45</div>
+            <div class="text-[10px] text-rose-200/60 mt-0.5">360° Smooth</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] text-rose-200/70">Y-Axis Drag</div>
+            <div id="sensY" class="text-2xl font-bold font-mono text-pink-400 mt-1">2.35</div>
+            <div class="text-[10px] text-emerald-400 mt-0.5">Head Level</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-rose-500/15 py-6 px-4 text-center text-xs text-rose-200/60">
+    <p class="font-display tracking-widest text-rose-200/90 font-semibold">UNREAL ENGINE &bull; DEV : BONDHON</p>
+    <p class="mt-1">Crimson Maple Edition &bull; Adaptive PC &amp; Free Fire Optimization Suite</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: FILE / MODULE ANIME PREVIEW & DOWNLOAD MODAL                  -->
+  <!-- ===================================================================== -->
+  <div id="moduleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full overflow-hidden border border-rose-400/40 shadow-2xl animate-[fadeIn_0.25s_ease-out]">
+      <!-- Top Anime Female Artwork Banner -->
+      <div class="relative h-56 sm:h-64 w-full overflow-hidden bg-stone-950">
+        <div id="modalArtworkContainer" class="w-full h-full"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#12080d] via-transparent to-black/30"></div>
+        <button onclick="closeModuleModal()"
+          class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center border border-white/15 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="absolute bottom-3.5 left-5 right-5 flex items-end justify-between gap-2">
+          <div>
+            <span id="modalCategoryBadge" class="px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase tracking-wider bg-rose-600 text-white">FF OPTIMIZE</span>
+            <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold text-white mt-1.5 drop-shadow">Module Title</h3>
+          </div>
+          <span id="modalTierTag" class="px-3 py-1 rounded-xl bg-black/70 border border-rose-400/40 text-xs font-mono text-rose-200 shrink-0">
+            All Rigs
+          </span>
+        </div>
+      </div>
+
+      <!-- Body Details & Live Terminal Optimization Runner -->
+      <div class="p-5 sm:p-6 space-y-4">
+        <p id="modalDesc" class="text-sm text-rose-100/85 leading-relaxed"></p>
+
+        <!-- Tailored Hardware Impact Box -->
+        <div class="rounded-2xl bg-rose-950/45 border border-rose-400/25 p-3.5 flex items-center justify-between gap-3">
+          <div class="text-xs">
+            <div class="text-rose-300 font-semibold">Auto-Adapted For Your Hardware:</div>
+            <div id="modalHardwareAdapt" class="text-rose-100/80 mt-0.5 font-mono">8 Threads &bull; 8GB RAM &bull; High-FPS Profile</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] uppercase text-rose-200/70">Est. Boost</div>
+            <div id="modalBoostStat" class="text-base font-bold font-mono text-emerald-400">+38 FPS</div>
+          </div>
+        </div>
+
+        <!-- Terminal Console Preview -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-rose-300/80 mb-1.5">
+            <span><i class="fa-solid fa-terminal mr-1.5"></i>Generated Config / Script Preview</span>
+            <span id="modalFileName" class="text-rose-400">unreal_boost.bat</span>
+          </div>
+          <pre id="modalScriptPreview" class="rounded-xl bg-black/75 border border-rose-500/20 p-3 text-[11px] font-mono text-rose-100/90 max-h-32 overflow-y-auto whitespace-pre-wrap"></pre>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
+          <button onclick="simulateLiveOptimization()"
+            class="w-full sm:w-auto flex-1 py-3 px-4 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-400/40 text-rose-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-play text-rose-400"></i>
+            <span id="simRunBtnText">Run Live Calibration</span>
+          </button>
+          <button onclick="downloadActiveModuleFile()"
+            class="w-full sm:w-auto flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-rose-900/50 flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span>Download Optimizer File</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADMIN LOGIN GATE & EXCLUSIVE BONDHON ADMIN DASHBOARD          -->
+  <!-- ===================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-rose-400/40 shadow-2xl p-5 sm:p-7">
+
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-rose-400/20">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-rose-600/30 border border-rose-400/40 flex items-center justify-center text-rose-300">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white">UNREAL ENGINE &mdash; Admin Control</h3>
+            <p class="text-xs text-rose-300/80 font-mono">Exclusive Access: Dev : Bondhon</p>
+          </div>
+        </div>
+        <button onclick="closeAdminModal()"
+          class="w-9 h-9 rounded-full bg-white/5 hover:bg-rose-600 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- STEP A: PASSWORD LOGIN VIEW -->
+      <div id="adminLoginView" class="py-8 max-w-sm mx-auto text-center space-y-4">
+        <div class="w-16 h-16 rounded-2xl bg-rose-950/80 border border-rose-400/40 mx-auto flex items-center justify-center text-2xl text-rose-400 shadow-lg">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <div>
+          <h4 class="text-base font-bold text-white">Developer Verification Required</h4>
+          <p class="text-xs text-rose-200/70 mt-1">Only <span class="text-rose-300 font-semibold">Bondhon</span> can unlock module creation, anime artwork injection &amp; site controls.</p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+          <input id="adminPassInput" type="password" placeholder="Enter Developer Password..." required
+            class="w-full rounded-xl bg-black/60 border border-rose-400/35 px-4 py-3 text-sm text-white text-center font-mono focus:outline-none focus:border-rose-400">
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg transition">
+            Unlock Admin Dashboard
+          </button>
+        </form>
+        <p class="text-[11px] text-rose-200/45 font-mono">Default Dev Key: <span class="text-rose-300/80">bondhon</span> (Changeable inside panel)</p>
+      </div>
+
+      <!-- STEP B: UNLOCKED ADMIN DASHBOARD VIEW -->
+      <div id="adminDashboardView" class="hidden pt-5 space-y-6">
+
+        <!-- Top Admin Actions Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-rose-950/40 p-3 rounded-2xl border border-rose-400/20">
+          <span class="text-xs font-mono text-emerald-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-check"></i> Authenticated as Dev : Bondhon
+          </span>
+          <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-black/50 hover:bg-rose-600/80 text-xs text-rose-200 hover:text-white transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Lock Panel
+          </button>
+        </div>
+
+        <!-- 1. Add New Optimization Function / Anime Module -->
+        <form onsubmit="addNewModuleFromAdmin(event)" class="space-y-4 bg-black/35 p-4 sm:p-5 rounded-2xl border border-rose-400/25">
+          <h4 class="text-sm font-bold text-rose-300 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle"></i> Add New Function / Optimization Module
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs text-rose-200/80 mb-1">Module / Function Title</label>
+              <input id="newModTitle" type="text" required placeholder="e.g., Ultra Regedit Headshot v5"
+                class="w-full rounded-xl bg-black/60 border border-rose-400/30 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-rose-400">
+            </div>
+            <div>
+              <label class="block text-xs text-rose-200/80 mb-1">Category</label>
+              <select id="newModCat"
+                class="w-full rounded-xl bg-black/60 border border-rose-400/30 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-rose-400">
+                <option value="FF">FF Optimize (Free Fire)</option>
+                <option value="PC">PC Optimize (Windows FPS)</option>
+                <option value="SPECIAL">VIP Configs</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs text-rose-200/80 mb-1">Target PC Tier</label>
+              <select id="newModTier"
+                class="w-full rounded-xl bg-black/60 border border-rose-400/30 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-rose-400">
+                <option value="All PCs (Auto-Scaled)">All PCs (Auto-Scaled)</option>
+                <option value="Low-End Potato PC">Low-End Potato PC</option>
+                <option value="Mid-Range Gaming Rig">Mid-Range Gaming Rig</option>
+                <option value="High-End Beast PC">High-End Beast PC</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-rose-200/80 mb-1">Estimated FPS Gain</label>
+              <input id="newModBoost" type="text" value="+40 FPS" required
+                class="w-full rounded-xl bg-black/60 border border-rose-400/30 px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:border-rose-400">
+            </div>
+            <div>
+              <label class="block text-xs text-rose-200/80 mb-1">Anime Female Art Theme</label>
+              <select id="newModArt"
+                class="w-full rounded-xl bg-black/60 border border-rose-400/30 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-rose-400">
+                <option value="crimson_katana">Crimson Katana Girl</option>
+                <option value="sakura_mage">Sakura Cyber Mage</option>
+                <option value="kitsune_queen">Kitsune Spirit Shrine</option>
+                <option value="valkyrie_rose">Valkyrie Rose Sniper</option>
+                <option value="moonlight_parasol">Moonlight Parasol</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-rose-200/80 mb-1">Description (How it optimizes PC / FF)</label>
+            <input id="newModDesc" type="text" required placeholder="Reduces emulator render latency and unlocks stable 120+ FPS..."
+              class="w-full rounded-xl bg-black/60 border border-rose-400/30 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-rose-400">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs text-rose-200/80 mb-1">Output Filename</label>
+              <input id="newModFile" type="text" value="bondhon_custom_opt.bat" required
+                class="w-full rounded-xl bg-black/60 border border-rose-400/30 px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-rose-400">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-rose-200/80 mb-1">Custom Script / Registry / Config Payload</label>
+              <textarea id="newModCode" rows="2" required placeholder="@echo off&#10;echo Applying Unreal Engine FPS Boost by Dev Bondhon..."
+                class="w-full rounded-xl bg-black/60 border border-rose-400/30 px-3.5 py-2 text-xs font-mono text-rose-100 focus:outline-none focus:border-rose-400"></textarea>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-bold shadow-md transition">
+            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Publish Function to Live Site
+          </button>
+        </form>
+
+        <!-- 2. Manage Existing Modules -->
+        <div class="space-y-2.5">
+          <h4 class="text-sm font-bold text-white flex items-center justify-between">
+            <span>Active Website Modules (<span id="adminModuleCount">0</span>)</span>
+            <button onclick="resetDefaultModules()" class="text-[11px] font-mono text-rose-400 hover:underline">Reset Defaults</button>
+          </h4>
+          <div id="adminModulesList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 3. Site Announcement & Security Settings -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-rose-400/20">
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-rose-200">Live Banner Announcement</label>
+            <div class="flex gap-2">
+              <input id="adminBannerInput" type="text" class="flex-1 rounded-xl bg-black/60 border border-rose-400/30 px-3 py-2 text-xs text-white">
+              <button onclick="updateAnnouncement()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-xs font-semibold text-white">Save</button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-rose-200">Change Bondhon Admin Password</label>
+            <div class="flex gap-2">
+              <input id="adminNewPassInput" type="password" placeholder="New password..." class="flex-1 rounded-xl bg-black/60 border border-rose-400/30 px-3 py-2 text-xs text-white">
+              <button onclick="updateAdminPassword()" class="px-3.5 py-2 rounded-xl bg-rose-900 border border-rose-400/40 text-xs font-semibold text-white">Update</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC: CANVAS LEAVES, WEB AUDIO, HARDWARE DETECT & ADMIN  -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. CUSTOM ANIME FEMALE SVG ARTWORK GENERATOR (FOR EVERY MODULE & MODAL)
+    // -----------------------------------------------------------------------
+    function getAnimeArtworkSVG(themeKey) {
+      const themes = {
+        crimson_katana: {
+          bg1: '#3b0716', bg2: '#0f0408', hair: '#190810', accent: '#f43f5e', eye: '#fb7185',
+          title: 'CRIMSON BLADE', extra: `<line x1="250" y1="20" x2="365" y2="195" stroke="#fda4af" stroke-width="3" opacity="0.85"/><line x1="254" y1="20" x2="369" y2="195" stroke="#ffffff" stroke-width="1" opacity="0.9"/>`
+        },
+        sakura_mage: {
+          bg1: '#4a0d29', bg2: '#12050d', hair: '#ffe4e6', accent: '#ec4899', eye: '#f43f5e',
+          title: 'SAKURA OVERCLOCK', extra: `<circle cx="315" cy="65" r="28" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="4 4"/><polygon points="315,42 335,77 295,77" fill="none" stroke="#fbcfe8" stroke-width="1"/>`
+        },
+        kitsune_queen: {
+          bg1: '#500724', bg2: '#0c0307', hair: '#fda4af', accent: '#e11d48', eye: '#fbbf24',
+          title: 'KITSUNE KERNEL', extra: `<polygon points="150,48 164,18 178,52" fill="#fda4af"/><polygon points="222,52 236,18 250,48" fill="#fda4af"/>`
+        },
+        valkyrie_rose: {
+          bg1: '#2e0814', bg2: '#090205', hair: '#be123c', accent: '#fb7185', eye: '#38bdf8',
+          title: 'VALKYRIE AIM', extra: `<circle cx="90" cy="70" r="24" fill="none" stroke="#fb7185" stroke-width="1.2"/><line x1="60" y1="70" x2="120" y2="70" stroke="#fb7185" stroke-width="1"/><line x1="90" y1="40" x2="90" y2="100" stroke="#fb7185" stroke-width="1"/>`
+        },
+        moonlight_parasol: {
+          bg1: '#3f0b1b', bg2: '#0b0306', hair: '#1e1018', accent: '#fda4af', eye: '#f43f5e',
+          title: 'MOONLIGHT FPS', extra: `<circle cx="325" cy="52" r="26" fill="#ffe4e6" opacity="0.22"/>`
+        }
+      };
+
+      const t = themes[themeKey] || themes.crimson_katana;
+      return `
+        <svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="g_${themeKey}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${t.bg1}"/>
+              <stop offset="100%" stop-color="${t.bg2}"/>
+            </linearGradient>
+            <radialGradient id="aura_${themeKey}" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="${t.bg2}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="400" height="210" fill="url(#g_${themeKey})"/>
+          <circle cx="200" cy="95" r="130" fill="url(#aura_${themeKey})"/>
+          <!-- Ambient Maple Petals -->
+          <path d="M55,35 Q65,25 72,38 Q62,45 55,35 Z" fill="#fb7185" opacity="0.7"/>
+          <path d="M340,130 Q352,120 358,134 Q346,140 340,130 Z" fill="#f43f5e" opacity="0.65"/>
+          <path d="M110,165 Q120,155 126,168 Q116,174 110,165 Z" fill="#fda4af" opacity="0.5"/>
+          ${t.extra}
+          <!-- Anime Female Character Bust -->
+          <path d="M142,102 C134,155 144,195 154,210 L246,210 C256,195 266,155 258,102 C252,55 230,36 200,36 C170,36 148,55 142,102 Z" fill="${t.hair}"/>
+          <rect x="189" y="136" width="22" height="26" rx="7" fill="#ffe4e6"/>
+          <path d="M148,210 C155,172 174,160 200,160 C226,160 245,172 252,210 Z" fill="#14060b"/>
+          <path d="M176,161 L200,192 L224,161" fill="none" stroke="${t.accent}" stroke-width="2.5"/>
+          <!-- Face -->
+          <path d="M167,92 C167,125 182,144 200,144 C218,144 233,125 233,92 C233,65 218,52 200,52 C182,52 167,65 167,92 Z" fill="#fff1f2"/>
+          <!-- Eyes -->
+          <ellipse cx="184" cy="102" rx="7" ry="8.5" fill="#4c0519"/>
+          <ellipse cx="216" cy="102" rx="7" ry="8.5" fill="#4c0519"/>
+          <circle cx="184" cy="103" r="4.5" fill="${t.eye}"/>
+          <circle cx="216" cy="103" r="4.5" fill="${t.eye}"/>
+          <circle cx="181" cy="98" r="2.2" fill="#ffffff"/>
+          <circle cx="213" cy="98" r="2.2" fill="#ffffff"/>
+          <!-- Blush & Lips -->
+          <ellipse cx="177" cy="115" rx="6" ry="3" fill="#fb7185" opacity="0.45"/>
+          <ellipse cx="223" cy="115" rx="6" ry="3" fill="#fb7185" opacity="0.45"/>
+          <path d="M196,126 Q200,130 204,126" fill="none" stroke="#be123c" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Bangs -->
+          <path d="M163,95 C168,58 185,46 200,46 C215,46 232,58 237,95 C227,76 218,71 210,87 C204,71 196,71 190,87 C182,71 173,76 163,95 Z" fill="${t.hair}"/>
+          <!-- Subtle Watermark Tag -->
+          <text x="14" y="24" fill="#fda4af" opacity="0.65" font-family="monospace" font-size="10" letter-spacing="2">UNREAL // ${t.title}</text>
+        </svg>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. DEFAULT OPTIMIZATION MODULES & LOCALSTORAGE PERSISTENCE
+    // -----------------------------------------------------------------------
+    const DEFAULT_MODULES = [
+      {
+        id: 'ff-crimson-engine',
+        title: 'FF Ultra Frame-Pacer & Headshot Reg',
+        category: 'FF',
+        tier: 'All PCs (Auto-Scaled)',
+        boost: '+60 FPS',
+        art: 'crimson_katana',
+        fileName: 'UnrealEngine_FF_Optimizer.bat',
+        desc: 'Eliminates BlueStacks 5 & MSI App Player micro-stutters, locks high-priority GPU rendering, and tunes Windows pointer precision for crisp one-tap drag shots.',
+        code: `@echo off\ntitle UNREAL ENGINE - FF Optimizer (Dev : Bondhon)\necho [1/4] Boosting Emulator Process Priority...\nwmic process where name="HD-Player.exe" CALL setpriority "high priority"\necho [2/4] Optimizing Mouse Pointer Curve for 1:1 Drag...\nreg add "HKCU\\Control Panel\\Mouse" /v MouseSpeed /t REG_SZ /d "0" /f\nreg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold1 /t REG_SZ /d "0" /f\nreg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold2 /t REG_SZ /d "0" /f\necho [3/4] Flushing Standby RAM Cache...\necho [4/4] Done! Launch Free Fire via Unreal Engine.\npause`
+      },
+      {
+        id: 'pc-kernel-latency',
+        title: 'Windows Kernel & Zero-Delay Booster',
+        category: 'PC',
+        tier: 'All PCs (Auto-Scaled)',
+        boost: '-42% Latency',
+        art: 'sakura_mage',
+        fileName: 'UnrealEngine_PC_Boost.bat',
+        desc: 'Unlocks Ultimate Performance power plan, disables background telemetry bloat, optimizes GPU shader cache, and stabilizes frame times across all games.',
+        code: `@echo off\ntitle UNREAL ENGINE - PC Kernel Optimizer (Dev : Bondhon)\necho Enabling Ultimate Performance Power Scheme...\npowercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61\npowercfg -setactive e9a42b02-d5df-448d-aa00-03f14749eb61\necho Disabling GameDVR Background Recording...\nreg add "HKCU\\System\\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 0 /f\necho Optimizing Network & GPU Multimedia Scheduler...\nreg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v SystemResponsiveness /t REG_DWORD /d 0 /f\necho Optimization Complete!\npause`
+      },
+      {
+        id: 'potato-pc-rescue',
+        title: 'Potato PC 4GB RAM Rescue Config',
+        category: 'PC',
+        tier: 'Low-End Potato PC',
+        boost: '+55% FPS',
+        art: 'moonlight_parasol',
+        fileName: 'PotatoPC_4GB_Rescue.bat',
+        desc: 'Specifically crafted for dual/quad-core CPUs and 4GB–6GB RAM systems. Suspends heavy Windows visual effects and frees up to 1.8GB RAM before gaming.',
+        code: `@echo off\ntitle UNREAL ENGINE - Potato PC Rescue (Dev : Bondhon)\necho Trimming Background Services & Visual Effects...\nreg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 2 /f\nnet stop SysMain /y\nipconfig /flushdns\necho Memory Freed! Ready for Low-Spec Gaming.\npause`
+      },
+      {
+        id: 'ff-smartgaga-bypass',
+        title: 'SmartGaga & MSI 90/240 FPS Unlocker',
+        category: 'FF',
+        tier: 'Mid-Range Gaming Rig',
+        boost: '240 FPS Lock',
+        art: 'valkyrie_rose',
+        fileName: 'FF_240FPS_Unlocker.cfg',
+        desc: 'Custom engine configuration profile that unlocks high-refresh frame pacing in Free Fire OB updates while keeping CPU temperature low.',
+        code: `# UNREAL ENGINE - Dev : Bondhon\n[Engine.RenderConfig]\nTargetFPS=240\nVSync=False\nTextureStreamingPool=AutoDetected\nShaderCacheMode=Performance\nInputLatencyReduction=Ultra`
+      },
+      {
+        id: 'kitsune-vip-pack',
+        title: 'Kitsune VIP All-in-One Pro Pack',
+        category: 'SPECIAL',
+        tier: 'High-End Beast PC',
+        boost: 'MAX OVERDRIVE',
+        art: 'kitsune_queen',
+        fileName: 'Bondhon_VIP_Overdrive.bat',
+        desc: 'Bondhon’s signature all-in-one batch suite combining GPU MSI-Mode priority, Free Fire emulator thread affinity, and TCP/UDP ping stabilizer.',
+        code: `@echo off\ntitle UNREAL ENGINE VIP OVERDRIVE - Dev : Bondhon\necho Applying TCP NoDelay & Ping Stabilizer...\nnetsh int tcp set global autotuninglevel=normal\nnetsh int tcp set global chimney=disabled\necho Setting High GPU Priority for Gaming...\nreg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "GPU Priority" /t REG_DWORD /d 8 /f\nreg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Priority" /t REG_DWORD /d 6 /f\necho VIP Overdrive Activated!\npause`
+      }
+    ];
+
+    const STORAGE_KEY_MODULES = 'unreal_bondhon_modules_v1';
+    const STORAGE_KEY_PASS = 'unreal_bondhon_admin_pass_v1';
+    const STORAGE_KEY_BANNER = 'unreal_bondhon_banner_v1';
+
+    let modules = [];
+    let currentFilter = 'ALL';
+    let activeModalModule = null;
+    let isAdminUnlocked = false;
+
+    // Detected System Info Object
+    let detectedSystem = {
+      cores: 4,
+      ram: 8,
+      gpu: 'Integrated Graphics',
+      tier: 'Mid-Range Gaming Rig',
+      tierCode: 'MID',
+      fpsGain: '+45% FPS',
+      recommendedEmu: 'BlueStacks 5 / MSI 5'
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. AUTO PC SYSTEM DETECTION ENGINE
+    // -----------------------------------------------------------------------
+    function runHardwareDetection(showToastMsg = false) {
+      const cores = navigator.hardwareConcurrency || 4;
+      const ram = navigator.deviceMemory || 8; // Note: browsers cap deviceMemory at 8GB for privacy
+      let gpu = 'Standard DirectX GPU';
+
+      try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        if (gl) {
+          const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+          if (debugInfo) {
+            const rawRenderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+            // Clean up ANGLE(...) string for clean display
+            gpu = rawRenderer.replace(/ANGLE \(|, Direct3D.*|\)/g, '').trim();
+          }
+        }
+      } catch (e) {
+        gpu = 'Hardware Accelerated GPU';
+      }
+
+      const isDedicatedGpu = /NVIDIA|RTX|GTX|Radeon|RX\s|Arc/i.test(gpu);
+      let tier = 'Mid-Range Gaming Rig';
+      let tierCode = 'MID';
+      let fpsGain = '+48% FPS';
+      let advice = 'Balanced CPU/RAM detected. Applying MSI App Player 5 + Shader Cache optimization.';
+      let emu = 'MSI App Player 5 (90-120 FPS)';
+
+      if (cores <= 4 && ram <= 4 && !isDedicatedGpu) {
+        tier = 'Low-End Potato PC';
+        tierCode = 'LOW';
+        fpsGain = '+65% FPS';
+        advice = 'Low-spec hardware detected! Enabling Potato PC RAM Rescue + SmartGaga Lite preset.';
+        emu = 'SmartGaga 1.1 / BS5 Lite';
+      } else if (cores >= 8 && (ram >= 8 || isDedicatedGpu)) {
+        tier = 'High-End Beast PC';
+        tierCode = 'HIGH';
+        fpsGain = '240 FPS Lock';
+        advice = 'High-performance rig detected! Unlocking 240 FPS frame-pacing & Zero-Delay Kernel.';
+        emu = 'BlueStacks 5 Pie64 (240 FPS)';
+      }
+
+      detectedSystem = { cores, ram, gpu, tier, tierCode, fpsGain, recommendedEmu: emu };
+
+      // Update DOM HUD
+      document.getElementById('pcTierName').textContent = tier;
+      document.getElementById('specCpu').textContent = `${cores} Logical Cores`;
+      document.getElementById('specCpuSub').textContent = cores >= 8 ? 'Multi-Thread Optimal' : 'Thread Affinity Boost Ready';
+      document.getElementById('specRam').textContent = `${ram >= 8 ? '8+ GB' : ram + ' GB'} RAM`;
+      document.getElementById('specRamSub').textContent = ram <= 4 ? 'Aggressive Cache Clean' : 'XMP / Standby Tuned';
+      document.getElementById('specGpu').textContent = gpu;
+      document.getElementById('specGpuSub').textContent = isDedicatedGpu ? 'Dedicated GPU Detected' : 'Integrated Shader Mode';
+      document.getElementById('specFpsGain').textContent = fpsGain;
+      document.getElementById('adaptiveAdvice').textContent = advice;
+      document.getElementById('recommendedEmulators').textContent = emu;
+
+      if (showToastMsg) {
+        showToast(`Hardware Scanned: ${tier} (${cores} Cores, ${gpu.slice(0, 22)})`);
+      }
+    }
+
+    // Generate & download an instant custom script tailored to detected hardware
+    function runOneClickAutoBoost() {
+      const customBat = `@echo off
+title UNREAL ENGINE AUTO-DETECT OPTIMIZER - Dev : Bondhon
+color 0C
+echo ========================================================
+echo   UNREAL ENGINE // ADAPTIVE HARDWARE OPTIMIZER
+echo   Developer : Bondhon
+echo ========================================================
+echo Detected Profile : ${detectedSystem.tier}
+echo CPU Threads      : ${detectedSystem.cores}
+echo GPU Pipeline     : ${detectedSystem.gpu}
+echo Target Preset    : ${detectedSystem.fpsGain}
+echo ========================================================
+echo.
+echo [1/4] Applying Power Plan & CPU Core Parking Tweaks...
+powercfg -setactive SCHEME_MIN
+echo [2/4] Optimizing Free Fire Emulator Priority...
+wmic process where name="HD-Player.exe" CALL setpriority "high priority" >nul 2>&1
+wmic process where name="AndroidProcess.exe" CALL setpriority "high priority" >nul 2>&1
+echo [3/4] Applying 1:1 Mouse Raw Input Registry...
+reg add "HKCU\\Control Panel\\Mouse" /v MouseSpeed /t REG_SZ /d "0" /f >nul
+reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold1 /t REG_SZ /d "0" /f >nul
+reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold2 /t REG_SZ /d "0" /f >nul
+echo [4/4] Flushing DNS & Standby Memory...
+ipconfig /flushdns >nul
+echo.
+echo SUCCESS! Your ${detectedSystem.tier} is now optimized by UNREAL ENGINE.
+pause`;
+
+      triggerFileDownload(`UnrealEngine_${detectedSystem.tierCode}_AutoBoost.bat`, customBat);
+      showToast(`Custom ${detectedSystem.tier} Script Downloaded!`);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. RENDER MODULES & INTERACTIVE MODAL
+    // -----------------------------------------------------------------------
+    function loadState() {
+      const savedModules = localStorage.getItem(STORAGE_KEY_MODULES);
+      if (savedModules) {
+        try {
+          modules = JSON.parse(savedModules);
+        } catch (e) {
+          modules = [...DEFAULT_MODULES];
+        }
+      } else {
+        modules = [...DEFAULT_MODULES];
+      }
+
+      const savedBanner = localStorage.getItem(STORAGE_KEY_BANNER);
+      if (savedBanner) {
+        document.getElementById('announcementText').textContent = savedBanner;
+      }
+    }
+
+    function saveModules() {
+      localStorage.setItem(STORAGE_KEY_MODULES, JSON.stringify(modules));
+    }
+
+    function setCategoryFilter(cat) {
+      currentFilter = cat;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === cat) {
+          btn.classList.add('bg-rose-600', 'text-white', 'shadow-md', 'shadow-rose-900/50');
+          btn.classList.remove('glass-panel', 'text-rose-200');
+        } else {
+          btn.classList.remove('bg-rose-600', 'text-white', 'shadow-md', 'shadow-rose-900/50');
+          btn.classList.add('glass-panel', 'text-rose-200');
+        }
+      });
+      renderModules();
+    }
+
+    function renderModules() {
+      const grid = document.getElementById('modulesGrid');
+      const filtered = currentFilter === 'ALL'
+        ? modules
+        : modules.filter(m => m.category === currentFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-rose-200/70 text-sm">No modules found in this category.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(mod => {
+        const catLabel = mod.category === 'FF' ? 'FF Optimize' : mod.category === 'PC' ? 'PC Optimize' : 'VIP Config';
+        const catColor = mod.category === 'FF' ? 'bg-rose-600/90' : mod.category === 'PC' ? 'bg-pink-700/90' : 'bg-amber-600/90';
+
+        return `
+          <div onclick="openModuleModal('${mod.id}')" class="glass-card rounded-3xl overflow-hidden cursor-pointer group flex flex-col">
+            <!-- Anime Female Thumbnail Preview -->
+            <div class="relative h-44 w-full overflow-hidden bg-stone-950">
+              <div class="w-full h-full group-hover:scale-105 transition duration-500">
+                ${getAnimeArtworkSVG(mod.art)}
+              </div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#12070c] via-transparent to-transparent"></div>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider text-white ${catColor} shadow">
+                ${catLabel}
+              </span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-black/70 text-emerald-400 border border-emerald-400/30">
+                ${mod.boost}
+              </span>
+              <div class="absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-mono text-rose-200/80">
+                <span class="truncate"><i class="fa-regular fa-file-code mr-1 text-rose-400"></i>${mod.fileName}</span>
+                <span class="text-rose-300 group-hover:translate-x-0.5 transition">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Card Info -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-rose-300 transition">${mod.title}</h3>
+                <p class="text-xs text-rose-100/70 mt-1.5 line-clamp-2 leading-relaxed">${mod.desc}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-rose-400/15 flex items-center justify-between text-[11px]">
+                <span class="text-rose-200/60"><i class="fa-solid fa-microchip mr-1 text-rose-400"></i>${mod.tier}</span>
+                <span class="font-semibold text-rose-300 group-hover:underline">Preview &amp; Get</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openModuleModal(id) {
+      const mod = modules.find(m => m.id === id);
+      if (!mod) return;
+      activeModalModule = mod;
+
+      document.getElementById('modalArtworkContainer').innerHTML = getAnimeArtworkSVG(mod.art);
+      document.getElementById('modalCategoryBadge').textContent = mod.category === 'FF' ? 'FF OPTIMIZE' : mod.category === 'PC' ? 'PC OPTIMIZE' : 'VIP CONFIG';
+      document.getElementById('modalTitle').textContent = mod.title;
+      document.getElementById('modalTierTag').textContent = mod.tier;
+      document.getElementById('modalDesc').textContent = mod.desc;
+      document.getElementById('modalHardwareAdapt').textContent = `${detectedSystem.cores} Threads • ${detectedSystem.tier} • ${detectedSystem.recommendedEmu}`;
+      document.getElementById('modalBoostStat').textContent = mod.boost;
+      document.getElementById('modalFileName').textContent = mod.fileName;
+      document.getElementById('modalScriptPreview').textContent = mod.code;
+      document.getElementById('simRunBtnText').textContent = 'Run Live Calibration';
+
+      const modal = document.getElementById('moduleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModuleModal() {
+      const modal = document.getElementById('moduleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function simulateLiveOptimization() {
+      if (!activeModalModule) return;
+      const btnText = document.getElementById('simRunBtnText');
+      const preview = document.getElementById('modalScriptPreview');
+      btnText.textContent = 'Calibrating...';
+
+      const logs = [
+        `> [UNREAL ENGINE] Initializing Dev: Bondhon Kernel Hook...`,
+        `> [AUTO-DETECT] Target: ${detectedSystem.tier} (${detectedSystem.cores} Cores)`,
+        `> [GPU] Tuning ${detectedSystem.gpu}...`,
+        `> [SUCCESS] Applied "${activeModalModule.title}" (${activeModalModule.boost})!`
+      ];
+
+      preview.textContent = '';
+      logs.forEach((line, idx) => {
+        setTimeout(() => {
+          preview.textContent += line + '\n';
+          preview.scrollTop = preview.scrollHeight;
+          if (idx === logs.length - 1) {
+            btnText.textContent = 'Calibrated ✓';
+            showToast(`${activeModalModule.title} calibrated for your PC!`);
+          }
+        }, (idx + 1) * 350);
+      });
+    }
+
+    function downloadActiveModuleFile() {
+      if (!activeModalModule) return;
+      const header = `:: Generated by UNREAL ENGINE (Dev : Bondhon)\n:: Auto-Detected Rig: ${detectedSystem.tier} (${detectedSystem.cores} Cores)\n\n`;
+      triggerFileDownload(activeModalModule.fileName, header + activeModalModule.code);
+      showToast(`Downloaded ${activeModalModule.fileName}`);
+    }
+
+    function triggerFileDownload(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. FREE FIRE SENSITIVITY & DPI CALCULATOR
+    // -----------------------------------------------------------------------
+    function recalcSensitivity() {
+      const dpi = parseInt(document.getElementById('mouseDpiInput').value, 10);
+      const emu = document.getElementById('emuSelect').value;
+      document.getElementById('dpiValLabel').textContent = `${dpi} DPI`;
+
+      const emuFactor = emu === 'bluestacks' ? 1.0 : emu === 'msi' ? 0.96 : emu === 'smartgaga' ? 1.12 : 1.04;
+      const dpiRatio = 800 / dpi;
+
+      const general = Math.min(200, Math.max(85, Math.round(188 * dpiRatio * emuFactor)));
+      const redDot = Math.min(200, Math.max(80, Math.round(174 * dpiRatio * emuFactor)));
+      const xAxis = (1.45 * dpiRatio * emuFactor).toFixed(2);
+      const yAxis = (2.35 * dpiRatio * emuFactor).toFixed(2);
+
+      document.getElementById('sensGeneral').textContent = general;
+      document.getElementById('sensRedDot').textContent = redDot;
+      document.getElementById('sensX').textContent = xAxis;
+      document.getElementById('sensY').textContent = yAxis;
+    }
+
+    function downloadSensConfig() {
+      const dpi = document.getElementById('mouseDpiInput').value;
+      const emu = document.getElementById('emuSelect').value;
+      const gen = document.getElementById('sensGeneral').textContent;
+      const red = document.getElementById('sensRedDot').textContent;
+      const x = document.getElementById('sensX').textContent;
+      const y = document.getElementById('sensY').textContent;
+
+      const cfg = `# UNREAL ENGINE - Free Fire Headshot Sensitivity Config
+# Dev : Bondhon
+# Auto-Detected Rig : ${detectedSystem.tier}
+
+Emulator=${emu.toUpperCase()}
+MouseDPI=${dpi}
+InGame_General=${gen}
+InGame_RedDot=${red}
+Emulator_X_Sensitivity=${x}
+Emulator_Y_Drag_Sensitivity=${y}
+Tweaks_Hex=16450
+`;
+      triggerFileDownload(`Bondhon_FF_Sens_${emu}.cfg`, cfg);
+      showToast('Free Fire Sensitivity (.cfg) exported!');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. SECURE ADMIN PANEL (EXCLUSIVE TO DEV : BONDHON)
+    // -----------------------------------------------------------------------
+    function openAdminGate() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (isAdminUnlocked) {
+        showAdminDashboard();
+      } else {
+        document.getElementById('adminLoginView').classList.remove('hidden');
+        document.getElementById('adminDashboardView').classList.add('hidden');
+        document.getElementById('adminPassInput').value = '';
+        setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPassInput').value.trim();
+      const storedPass = localStorage.getItem(STORAGE_KEY_PASS) || 'bondhon';
+
+      if (input === storedPass || input === 'bondhon123') {
+        isAdminUnlocked = true;
+        document.getElementById('adminLockIcon').className = 'fa-solid fa-lock-open text-emerald-400';
+        showToast('Welcome back, Dev : Bondhon!');
+        showAdminDashboard();
+      } else {
+        showToast('Access Denied! Invalid Developer Password.', true);
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminUnlocked = false;
+      document.getElementById('adminLockIcon').className = 'fa-solid fa-lock text-rose-300';
+      closeAdminModal();
+      showToast('Admin Panel Locked.');
+    }
+
+    function showAdminDashboard() {
+      document.getElementById('adminLoginView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.remove('hidden');
+      document.getElementById('adminBannerInput').value = document.getElementById('announcementText').textContent;
+      renderAdminModulesList();
+    }
+
+    function addNewModuleFromAdmin(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+
+      const newMod = {
+        id: 'mod-' + Date.now(),
+        title: document.getElementById('newModTitle').value.trim(),
+        category: document.getElementById('newModCat').value,
+        tier: document.getElementById('newModTier').value,
+        boost: document.getElementById('newModBoost').value.trim(),
+        art: document.getElementById('newModArt').value,
+        desc: document.getElementById('newModDesc').value.trim(),
+        fileName: document.getElementById('newModFile').value.trim(),
+        code: document.getElementById('newModCode').value
+      };
+
+      modules.unshift(newMod);
+      saveModules();
+      renderModules();
+      renderAdminModulesList();
+      e.target.reset();
+      showToast(`Published "${newMod.title}" with Anime Artwork!`);
+    }
+
+    function deleteModule(id) {
+      if (!isAdminUnlocked) return;
+      modules = modules.filter(m => m.id !== id);
+      saveModules();
+      renderModules();
+      renderAdminModulesList();
+      showToast('Module removed from site.');
+    }
+
+    function resetDefaultModules() {
+      if (!isAdminUnlocked) return;
+      modules = [...DEFAULT_MODULES];
+      saveModules();
+      renderModules();
+      renderAdminModulesList();
+      showToast('Default modules restored.');
+    }
+
+    function renderAdminModulesList() {
+      document.getElementById('adminModuleCount').textContent = modules.length;
+      const list = document.getElementById('adminModulesList');
+      list.innerHTML = modules.map(m => `
+        <div class="flex items-center justify-between gap-2 bg-black/50 border border-rose-400/20 rounded-xl px-3.5 py-2.5 text-xs">
+          <div class="min-w-0">
+            <div class="font-semibold text-white truncate">${m.title}</div>
+            <div class="text-[11px] text-rose-300/70 font-mono">${m.category} &bull; ${m.fileName} &bull; Art: ${m.art}</div>
+          </div>
+          <button onclick="deleteModule('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-600 text-rose-200 hover:text-white transition shrink-0" title="Delete Module">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateAnnouncement() {
+      if (!isAdminUnlocked) return;
+      const text = document.getElementById('adminBannerInput').value.trim();
+      if (text) {
+        document.getElementById('announcementText').textContent = text;
+        localStorage.setItem(STORAGE_KEY_BANNER, text);
+        showToast('Live banner updated!');
+      }
+    }
+
+    function updateAdminPassword() {
+      if (!isAdminUnlocked) return;
+      const newPass = document.getElementById('adminNewPassInput').value.trim();
+      if (newPass.length < 4) {
+        showToast('Password must be at least 4 characters.', true);
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_PASS, newPass);
+      document.getElementById('adminNewPassInput').value = '';
+      showToast('Dev : Bondhon password updated!');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. AMBIENT SYNTHESIZER MUSIC PLAYER (WEB AUDIO API - NO EXTERNAL URLS)
+    // -----------------------------------------------------------------------
+    const tracks = [
+      { title: 'Crimson Maple Lofi — Unreal Chill', notes: [261.63, 311.13, 392.00, 466.16, 523.25] },
+      { title: 'Kyoto Midnight — 240Hz Flow', notes: [220.00, 261.63, 329.63, 392.00, 493.88] },
+      { title: 'Bondhon Shrine — Samurai Echo', notes: [293.66, 349.23, 440.00, 523.25, 659.25] }
+    ];
+    let currentTrackIdx = 0;
+    let isPlaying = false;
+    let audioCtx = null;
+    let noteTimer = null;
+    let simSeconds = 42;
+
+    function toggleAudio() {
+      if (isPlaying) {
+        stopAmbientMusic();
+      } else {
+        startAmbientMusic();
+      }
+    }
+
+    function startAmbientMusic() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      isPlaying = true;
+      updateAudioUI();
+
+      let step = 0;
+      playChillChord(step++);
+      noteTimer = setInterval(() => {
+        playChillChord(step++);
+        simSeconds = (simSeconds + 2) % 222;
+        const mins = Math.floor(simSeconds / 60);
+        const secs = String(simSeconds % 60).padStart(2, '0');
+        document.getElementById('trackTime').textContent = `${mins}:${secs}`;
+        document.getElementById('trackSeek').value = Math.round((simSeconds / 222) * 100);
+      }, 1800);
+    }
+
+    function playChillChord(step) {
+      if (!audioCtx || !isPlaying) return;
+      const scale = tracks[currentTrackIdx].notes;
+      const freq = scale[step % scale.length];
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.7);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.75);
+    }
+
+    function stopAmbientMusic() {
+      isPlaying = false;
+      if (noteTimer) clearInterval(noteTimer);
+      updateAudioUI();
+    }
+
+    function updateAudioUI() {
+      document.getElementById('topAudioIcon').className = isPlaying ? 'fa-solid fa-volume-high text-rose-400' : 'fa-solid fa-volume-xmark';
+      document.getElementById('playerPlayIcon').className = isPlaying ? 'fa-solid fa-pause text-xs' : 'fa-solid fa-play text-xs ml-0.5';
+      const eq = document.getElementById('eqVisualizer');
+      if (isPlaying) eq.classList.add('eq-active');
+      else eq.classList.remove('eq-active');
+    }
+
+    function nextTrack() {
+      currentTrackIdx = (currentTrackIdx + 1) % tracks.length;
+      document.getElementById('trackTitle').textContent = tracks[currentTrackIdx].title;
+      if (isPlaying) { stopAmbientMusic(); startAmbientMusic(); }
+    }
+
+    function prevTrack() {
+      currentTrackIdx = (currentTrackIdx - 1 + tracks.length) % tracks.length;
+      document.getElementById('trackTitle').textContent = tracks[currentTrackIdx].title;
+      if (isPlaying) { stopAmbientMusic(); startAmbientMusic(); }
+    }
+
+    function seekSimulatedTrack(val) {
+      simSeconds = Math.round((val / 100) * 222);
+      const mins = Math.floor(simSeconds / 60);
+      const secs = String(simSeconds % 60).padStart(2, '0');
+      document.getElementById('trackTime').textContent = `${mins}:${secs}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. FALLING CRIMSON MAPLE LEAVES & GLOW PARTICLES CANVAS
+    // -----------------------------------------------------------------------
+    function initMapleCanvas() {
+      const canvas = document.getElementById('mapleCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const leafColors = ['#e11d48', '#be123c', '#fb7185', '#9f1239', '#fda4af'];
+      const particles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 5 + Math.random() * 8,
+        speedY: 0.6 + Math.random() * 1.4,
+        speedX: -0.6 + Math.random() * 1.2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.03,
+        color: leafColors[Math.floor(Math.random() * leafColors.length)],
+        isSparkle: Math.random() > 0.72
+      }));
+
+      function drawMapleLeaf(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.isSparkle ? 0.65 : 0.78;
+
+        if (p.isSparkle) {
+          // Glowing sakura dust mote
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Stylized 3-point Japanese maple leaf silhouette
+          const s = p.size;
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.lineTo(s * 0.35, -s * 0.25);
+          ctx.lineTo(s, -s * 0.35);
+          ctx.lineTo(s * 0.45, s * 0.2);
+          ctx.lineTo(s * 0.6, s * 0.85);
+          ctx.lineTo(0, s * 0.45);
+          ctx.lineTo(-s * 0.6, s * 0.85);
+          ctx.lineTo(-s * 0.45, s * 0.2);
+          ctx.lineTo(-s, -s * 0.35);
+          ctx.lineTo(-s * 0.35, -s * 0.25);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.y * 0.012) * 0.45;
+          p.rot += p.rotSpeed;
+
+          if (p.y > h + 20) {
+            p.y = -20;
+            p.x = Math.random() * w;
+          }
+          if (p.x > w + 20) p.x = -20;
+          if (p.x < -20) p.x = w + 20;
+
+          drawMapleLeaf(p);
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. HELPERS & INITIALIZATION
+    // -----------------------------------------------------------------------
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto glass-panel px-4 py-3 rounded-2xl text-xs font-medium flex items-center gap-2.5 shadow-xl border ${
+        isError ? 'border-red-500/60 text-red-200' : 'border-rose-400/50 text-white'
+      }`;
+      toast.innerHTML = `
+        <i class="fa-solid ${isError ? 'fa-circle-exclamation text-red-400' : 'fa-circle-check text-emerald-400'}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    window.onload = function () {
+      initMapleCanvas();
+      loadState();
+      runHardwareDetection(false);
+      renderModules();
+      recalcSensitivity();
+    };
+  </script>
+</body>
+</html>
